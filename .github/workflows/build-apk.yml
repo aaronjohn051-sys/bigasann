@@ -5,43 +5,45 @@ on:
   push:
     branches: [main]
     paths:
-      - 'pos/www/**'
-      - 'pos/assets/**'
-      - '.github/workflows/build-apk.yml'
+- 'pos/www/**'
+- '.github/workflows/build-apk.yml'
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+- name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+
+- name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
 
-      - name: Set up Java 21
+
+- name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Initialize Capacitor, generate icon & splash, and build APK
+
+- name: Initialize Capacitor and build APK
         working-directory: pos
         run: |
           npm init -y
-          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest @capacitor/assets@latest
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
           npx cap init "Bigasan" "com.bigasan.pos" --web-dir www
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#2f9e57' --splashBackgroundColor '#2f9e57'
           npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+
+- name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: bigasan-pos-apk
