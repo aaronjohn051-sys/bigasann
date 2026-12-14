@@ -754,13 +754,20 @@ function utf8ToB64(str) {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
+function capPlugin(name) {
+  const C = window.Capacitor; if (!C) return null;
+  if (C.Plugins && C.Plugins[name]) return C.Plugins[name];
+  if (typeof C.registerPlugin === 'function') { try { return C.registerPlugin(name); } catch (e) {} }
+  return null;
+}
 async function saveFile(name, b64, mime) {
   try {
     if (isNative()) {
-      const {Filesystem, Share} = Capacitor.Plugins;
-      await Filesystem.writeFile({path:name, data:b64, directory:'CACHE'});
-      const u = await Filesystem.getUri({path:name, directory:'CACHE'});
-      await Share.share({title:name, dialogTitle:'Save or share ' + name, url:u.uri});
+      const FS = capPlugin('Filesystem'), SH = capPlugin('Share');
+      if (!FS || !SH) throw new Error('File sharing is missing from this APK. Rebuild it with the latest workflow.');
+      await FS.writeFile({path:name, data:b64, directory:'CACHE'});
+      const u = await FS.getUri({path:name, directory:'CACHE'});
+      await SH.share({title:name, dialogTitle:'Save or share ' + name, files:[u.uri]});
     } else {
       const bin = atob(b64), arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
