@@ -1,10 +1,10 @@
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDbP9U16Fz88r7ioxtQyJ83L3jHnQe4gYk",
-  authDomain: "bigasan-a668c.firebaseapp.com",
-  projectId: "bigasan-a668c",
-  storageBucket: "bigasan-a668c.firebasestorage.app",
-  messagingSenderId: "888454019884",
-  appId: "1:888454019884:web:019dc4e4d1a992d2ee0a89",
-  measurementId: "G-GZ93ZVCD7V"
+  apiKey: "AIzaSyDHXPrn6s4RYEX0c5Qo6v8uUcClyb_-RtQ",
+  authDomain: "bigasan-5ebbd.firebaseapp.com",
+  projectId: "bigasan-5ebbd",
+  storageBucket: "bigasan-5ebbd.firebasestorage.app",
+  messagingSenderId: "641883986321",
+  appId: "1:641883986321:web:3fa538cb117deb48626230",
+  measurementId: "G-HTYM0TCV3Z"
 };
