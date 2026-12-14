@@ -35,8 +35,8 @@ jobs:
           npx cap init "Bigasan" "com.bigasan.pos" --web-dir www
           npx cap add android
           mkdir -p assets
-          cp www/icon-512.png assets/icon-only.png
-          cp www/icon-512.png assets/icon-foreground.png
+          cp www/icon-192.png assets/icon-only.png
+          cp www/icon-192.png assets/icon-foreground.png
           npx capacitor-assets generate --android --iconBackgroundColor '#2f9e57'
           npx cap sync android
           cd android
