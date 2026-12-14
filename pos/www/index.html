@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#2e7d32">
 <title>Bigasan POS</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icon-only.png">
-<link rel="apple-touch-icon" href="assets/icon-only.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--g:#2f9e57;--g2:#14532d;--g3:#e7f5ec;--gold:#f4b400;--bg:#f2f6f3;--card:#fff;--tx:#17251d;--mut:#6b7a71;--line:#e3ebe5;--red:#d64545;--amb:#e08a00;--sh:0 4px 18px rgba(20,83,45,.09)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -145,8 +145,8 @@ input[type=text],input[type=number],input[type=date],select{width:100%;padding:1
 /* splash */
 #splash{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#3cb868 0%,#14532d 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .5s,visibility .5s}
 #splash.hide{opacity:0;visibility:hidden}
-#splash .tile{width:156px;height:156px;border-radius:42px;box-shadow:0 14px 40px rgba(0,0,0,.28);animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
-#splash .tile svg{width:112px;height:112px}
+#splash .tile{width:128px;height:128px;border-radius:36px;box-shadow:0 14px 40px rgba(0,0,0,.28);animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+#splash .tile svg{width:92px;height:92px}
 #splash h1{margin:22px 0 4px;font-size:38px;font-weight:800;letter-spacing:1.5px;animation:rise .7s .25s both}
 #splash p{margin:0;opacity:.85;font-size:14px;letter-spacing:.5px;animation:rise .7s .4s both}
 .bar{width:140px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:38px;overflow:hidden}
@@ -266,6 +266,7 @@ function riceSvg(name, bg, grain, accent) {
 const defaultImg = name => riceSvg(name || 'Rice', '#e8dcc0', '#fffdf5', '#cdbf9d');
 const imgOf = p => p.photo || defaultImg(p.name);
 
+
 /* ========== Cloud: Firebase Firestore (live sync + offline cache) ========== */
 let fbApp, fbAuth, fbDb, uidStore = null, unsubs = [], salesLoaded = false, pendP = false, pendS = false;
 const cloudConfigured = () => { const c = window.FIREBASE_CONFIG; return !!(window.FB && c && c.apiKey && c.projectId && !/^PASTE/i.test(c.apiKey)); };
@@ -279,7 +280,7 @@ function initCloud() {
     fbDb = FB.initializeFirestore(fbApp, {localCache:FB.persistentLocalCache({tabManager:FB.persistentMultipleTabManager()}), experimentalAutoDetectLongPolling:true});
   } catch (e) { fbDb = FB.getFirestore(fbApp); }
 }
-function runOps(ops) {
+function runOps(ops) {   // ops: functions that take a write batch; sent in groups of 400
   for (let i = 0; i < ops.length; i += 400) { const b = FB.writeBatch(fbDb); ops.slice(i, i + 400).forEach(f => f(b)); bg(b.commit()); }
 }
 async function commitSale(sale) {
@@ -347,7 +348,7 @@ function attachStore() {
 let products = [], sales = [], cart = [], tab = 'sell', search = '', pick = null, edit = null;
 let rep = {from:'', to:''};
 
-async function load() {}
+async function load() { /* data arrives live from the cloud listeners */ }
 function updateHeader() {
   const tk = todayKey();
   $('#hrev').textContent = peso(live().filter(s => s.date === tk).reduce((a, s) => a + s.total, 0));
@@ -628,7 +629,7 @@ async function saveProduct() {
   const p = {id:edit.id || uid(), name, pricePerKg:r2(price), costPerKg:r2(parseFloat($('#f_cost').value) || 0), price25:parseFloat($('#f_p25').value) || 0,
     price50:parseFloat($('#f_p50').value) || 0, stockKg:r3(stock), photo:edit.photo || null};
   const data = Object.assign({}, p);
-  if (old && r3(old.stockKg) === p.stockKg) delete data.stockKg;
+  if (old && r3(old.stockKg) === p.stockKg) delete data.stockKg;   // do not overwrite stock that other phones may have changed
   bg(FB.setDoc(sdoc('products', p.id), clean(data), {merge:true}));
   closeModal(); render(); toast(old ? 'Product updated' : 'Product added');
 }
@@ -746,7 +747,7 @@ function viewReports() {
       ${lst.length > 100 ? '<div class="muted">Showing latest 100. Export to see all.</div>' : ''}</div>`;
 }
 
-/* ========== File saving ========== */
+/* ========== File saving (native share sheet / browser download) ========== */
 const isNative = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
 function utf8ToB64(str) {
   const bytes = new TextEncoder().encode(str); let bin = '';
@@ -772,7 +773,7 @@ async function saveFile(name, b64, mime) {
   }
 }
 
-/* ========== Excel export ========== */
+/* ========== Excel export (SheetJS) ========== */
 async function exportXlsx() {
   const list = filteredSales().slice().sort((a, b) => a.ts - b.ts);
   if (!list.length) return toast('No sales to export');
